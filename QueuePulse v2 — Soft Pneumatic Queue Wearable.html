@@ -1,0 +1,284 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><title>QueuePulse v2 — Soft Pneumatic Queue Wearable</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#24152d;--panel:#30203a;--ink:#f5ecf2;--muted:#bcaabd;--line:rgba(245,236,242,.16);--lime:#c4e889;--orange:#ffad73;--rose:#ef8295;--blue:#9fc7d5;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:light){:root:not([data-theme=dark]){--bg:#f6eff4;--panel:#fff;--ink:#2a1a33;--muted:#6d5a72;--line:rgba(42,26,51,.16);--lime:#5c8a1f;--orange:#c4651f;--rose:#c4455c;--blue:#2f7d96;color-scheme:light}}
+*{box-sizing:border-box}html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 "Helvetica Neue",Inter,system-ui,sans-serif;overflow:hidden}
+.slide{display:none;height:calc(100% - 52px);overflow:auto;padding:28px 6vw 40px}.slide.on{display:block}
+.k{font:11px/1 ui-monospace,Consolas,monospace;letter-spacing:.14em;text-transform:uppercase;color:var(--lime)}
+h1{font:400 clamp(44px,9vw,96px)/.95 Georgia,serif;margin:14px 0}h2{font:400 clamp(26px,4.4vw,44px)/1.1 Georgia,serif;margin:10px 0 16px;max-width:900px}
+p{color:var(--muted);max-width:760px}.g{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));margin:14px 0}
+.c{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px}.c b{display:block;color:var(--ink);margin:4px 0}.c small{color:var(--muted)}
+.n{color:var(--orange);font:12px ui-monospace,monospace}
+nav{position:fixed;left:0;right:0;bottom:0;height:52px;padding-bottom:env(safe-area-inset-bottom,0px);display:flex;gap:8px;align-items:center;justify-content:space-between;padding:0 14px;background:var(--bg);border-top:1px solid var(--line)}
+button{background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font:inherit;cursor:pointer}button.on2{border-color:var(--lime);color:var(--lime)}
+.dots{display:flex;gap:5px;overflow:auto}.dots i{width:8px;height:8px;border-radius:50%;background:var(--line);flex:none}.dots i.on{background:var(--lime)}
+table{border-collapse:collapse;width:100%;font-size:13px;min-width:560px}td,th{border-bottom:1px solid var(--line);padding:8px;text-align:left;vertical-align:top}th{color:var(--lime);font-weight:500}.sc{overflow-x:auto}
+.ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px 16px;margin:10px 0}.ctl label{font-size:12px;color:var(--muted);display:block}.ctl input[type=range]{width:100%;accent-color:var(--lime)}.ctl output{color:var(--ink)}
+canvas{width:100%;background:#24152d;border:1px solid var(--line);border-radius:14px;display:block}
+.st{display:inline-block;padding:3px 12px;border-radius:99px;font:600 13px ui-monospace,monospace;background:var(--lime);color:#17101d}
+.loop{font:12px ui-monospace,monospace;color:var(--blue);margin:8px 0}.row{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}.bar{height:8px;border-radius:9px;background:var(--line);overflow:hidden}.bar i{display:block;height:100%;background:var(--orange)}
+a{color:var(--blue)}li{color:var(--muted);margin:3px 0}
+</style></head><body>
+
+<section class="slide on"><div class="k">Industrial Design · Parametric Proto-Twin · Experimental Workshop Assignment 02</div>
+<h1>Queue<br>Pulse <span style="color:var(--lime)">v2</span></h1>
+<p style="font-size:19px;color:var(--ink)">A soft, machine-knitted pneumatic wearable that turns changing queue conditions into discreet, glance-free touch cues for a service worker — redesigned and extended with a live simulation.</p>
+<div id="h3" style="position:relative;max-width:960px;margin:18px 0 6px;display:none;border-radius:14px;overflow:hidden;border:1px solid var(--line);background:#dcdce0"><canvas id="gl" width="760" height="340" style="border:0;border-radius:0;background:#dcdce0;touch-action:pan-y;cursor:grab"></canvas><div style="position:absolute;left:14px;top:12px;font:11px ui-monospace,monospace;letter-spacing:.1em;color:#3a2a44">QUEUEPULSE · WRIST BAND</div><div id="h3s" style="position:absolute;left:14px;bottom:12px;font:700 15px ui-monospace,monospace;color:#3a2a44"></div><div id="h3k" style="position:absolute;right:14px;bottom:12px;font:12px ui-monospace,monospace;color:#3a2a44"></div><div style="position:absolute;right:14px;top:12px;font:11px ui-monospace,monospace;color:#6d5a72">drag to rotate</div></div>
+<canvas id="hero" width="760" height="300" style="margin:18px 0 6px;max-width:960px"></canvas><p id="hcap" style="font:11px/1.5 ui-monospace,monospace;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px">Live / a knitted wrist band inflates as the queue grows: calm → rising → busy → overflow. Dots are people waiting.</p>
+<div class="g"><div class="c"><span class="k">Prepared by</span><b style="font-size:20px">Sude Tülü</b><small>Student no. 12297051</small></div>
+<div class="c"><span class="k">Reference</span><b>MIT CSAIL · PneuAct (2022)</b><small>Luo, Wu, Spielberg, Foshey, Palacios, Rus, Matusik — machine-knitted pneumatic actuators with integrated sensing</small></div>
+<div class="c"><span class="k">System sentence</span><b>When demand changes, the wrist responds by inflating, unless pressure or energy reaches its limit.</b></div></div></section>
+
+<section class="slide"><div class="k">01 · Literature &amp; research basis</div><h2>Look at what has already been made before making anything.</h2>
+<p>This revision starts from a literature scan across materials &amp; construction, industrial design, interactive systems, human–object interaction and the intersection of computer science and AI. Sources: MIT Media Lab / Tangible Media Group, MIT CSAIL, conference proceedings (ACM CHI), open-access papers and research-group pages.</p>
+<div class="g">
+<div class="c"><span class="n">SOURCE 01</span><b>PneuAct — MIT CSAIL, 2022</b><small>A scalable pipeline to design and digitally fabricate soft pneumatic actuators. A designer specifies stitch and sensor patterns in software; the actuator is simulated, then knitted autonomously and fixed to an off-the-shelf silicone tube.</small></div>
+<div class="c"><span class="n">WHAT WE TAKE</span><b>Stitch = behaviour</b><small>Elastic and sensing stitches program how the actuator bends when inflated. Conductive yarn lets it “feel”: resistive sensing reads pressure, capacitive sensing reads what it touches.</small></div>
+<div class="c"><span class="n">WHAT WE CHANGE</span><b>Information, not load</b><small>PneuAct’s glove supplements finger muscle. QueuePulse does not assist force: it uses the same technology as a <i>communication channel</i> at the wrist.</small></div>
+<div class="c"><span class="n">KNOWN LIMIT</span><b>Tube-shaped only</b><small>The article notes actuators are limited to tubes. QueuePulse treats this as a constraint and tests a wrist band made from a tube loop.</small></div></div>
+<p>Further reading to deepen: Tangible Media Group (MIT Media Lab), Yiyue Luo’s publications (yyueluo.com), the ACM CHI paper “Digital Fabrication of Pneumatic Actuators with Integrated Sensing by Machine Knitting”. Parametric prototyping and its build mechanism are studied here as variations (slide 08).</p>
+<p><i>Not claimed:</i> this concept does not reproduce the MIT device; it is a separate research direction.</p></section>
+
+<section class="slide"><div class="k">02 · Physical proposition &amp; research question</div><h2>How might a soft knitted wearable help a service worker notice meaningful queue changes while keeping hands, attention and choice?</h2>
+<div class="loop">SENSE → REMEMBER → DECIDE → RESPOND → ACT AGAIN ↺</div>
+<div class="g">
+<div class="c"><span class="n">SENSE</span><b>Count + data confidence</b><small>Aggregate people waiting, arrivals, open stations. No individuals identified.</small></div>
+<div class="c"><span class="n">REMEMBER</span><b>Smoothed estimate</b><small>Memory parameter blends recent values so one burst does not flip states.</small></div>
+<div class="c"><span class="n">DECIDE</span><b>Five states</b><small>calm · rising · busy · overflow · check-data</small></div>
+<div class="c"><span class="n">RESPOND</span><b>Knitted wrist inflation</b><small>Pulse pattern, pressure and rhythm differ by state; open palm stays free.</small></div>
+<div class="c"><span class="n">ACT AGAIN</span><b>Worker squeeze</b><small>A resistive sensor reads a squeeze to acknowledge, closing the feedback loop.</small></div></div>
+<p>Three scales: <b style="color:var(--ink)">product</b> (open-palm glove + removable dorsal pod), <b style="color:var(--ink)">service point</b> (display explaining the cue and data freshness) and <b style="color:var(--ink)">interior</b> (waiting positions, stations, overflow route). Building-scale: the same logic can drive a floor strip or an adaptive counter.</p></section>
+
+<section class="slide"><div class="k">03 · Parametric language</div><h2>Constants, variables, parameters, thresholds and constraints.</h2>
+<div class="sc"><table><tr><th>Type</th><th>Name</th><th>Range</th><th>Rule / limit</th></tr>
+<tr><td>Constant</td><td>Open palm, wrist-first cue, information not load</td><td>—</td><td>Defines identity</td></tr>
+<tr><td>Variable</td><td>Arrival rate λ · group size · data confidence</td><td>0–30/min · 1–6 · 0–100%</td><td>From the environment</td></tr>
+<tr><td>Parameter</td><td>Open stations · service rate μ · memory · cue gain</td><td>1–4 · 2–10/min · 0–90% · 5–15 kPa</td><td>Designer-tuned</td></tr>
+<tr><td>Threshold</td><td>calm &lt;3 · rising 3–8 · busy 8–14 · overflow ≥14 (estimate)</td><td>people</td><td>State switch</td></tr>
+<tr><td>Dependency</td><td>λ × group ↑ → queue ↑; stations ↑ → queue ↓; confidence ↓ → check-data</td><td>—</td><td>Coupled values</td></tr>
+<tr><td>Constraint</td><td>Wrist pressure ≤ 15 kPa · battery ≥ 20% else eco mode · tube-only actuator</td><td>—</td><td>Comfort, energy, material</td></tr></table></div>
+<p>Design relationship: <i>When arrivals exceed service capacity, the estimate rises, the state steps up and the wrist inflates harder, unless the pressure cap or battery limit is reached.</i></p></section>
+
+<section class="slide"><div class="k">04 · System diagram</div><h2>Input → parameters / rules → state → output → feedback.</h2>
+<svg viewBox="0 0 760 170" width="100%" style="max-width:900px;font:12px ui-monospace,monospace" fill="none" stroke="currentColor">
+<g stroke="var(--line)"><rect x="4" y="50" width="120" height="60" rx="10" fill="var(--panel)"/><rect x="154" y="50" width="130" height="60" rx="10" fill="var(--panel)"/><rect x="314" y="50" width="110" height="60" rx="10" fill="var(--panel)"/><rect x="454" y="50" width="150" height="60" rx="10" fill="var(--panel)"/><rect x="634" y="50" width="120" height="60" rx="10" fill="var(--panel)"/></g>
+<g fill="var(--ink)" stroke="none"><text x="64" y="76" text-anchor="middle">INPUT</text><text x="64" y="94" text-anchor="middle" fill="var(--muted)">λ · μ · confidence</text><text x="219" y="76" text-anchor="middle">RULES</text><text x="219" y="94" text-anchor="middle" fill="var(--muted)">memory · thresholds</text><text x="369" y="76" text-anchor="middle">STATE</text><text x="369" y="94" text-anchor="middle" fill="var(--muted)">5 classes</text><text x="529" y="76" text-anchor="middle">OUTPUT</text><text x="529" y="94" text-anchor="middle" fill="var(--muted)">knit inflation pattern</text><text x="694" y="76" text-anchor="middle">FEEDBACK</text><text x="694" y="94" text-anchor="middle" fill="var(--muted)">squeeze · display</text></g>
+<g stroke="var(--lime)"><path d="M124 80h30M284 80h30M424 80h30M604 80h30"/><path d="M694 110v34H64v-34" stroke-dasharray="4 4" stroke="var(--orange)"/></g></svg>
+<p>Limits cut across the loop: pressure cap (output), battery (output), data confidence (input).</p></section>
+
+<section class="slide"><div class="k">05 · Live simulation</div><h2>Push, bend and break the system.</h2>
+<div class="row"><span class="st" id="state">calm</span><span id="info" style="color:var(--muted);font-size:13px"></span></div>
+<canvas id="cv" width="760" height="330"></canvas>
+<div class="row" id="sc"><button data-s="b">Balanced</button><button data-s="e">Extreme</button><button data-s="f">Failure · data cut</button><button id="sq">✋ Squeeze to acknowledge</button><button id="rs">Reset</button><label style="color:var(--muted)"><input type="checkbox" id="v2"> Revision v2 · habituation rule</label></div>
+<div class="ctl" id="ctl"></div>
+<div class="g"><div class="c"><small>Wrist pressure (cap 15 kPa)</small><div class="bar"><i id="bp"></i></div><small id="tp"></small></div><div class="c"><small>Pump battery (eco &lt;20%)</small><div class="bar"><i id="bb" style="background:var(--lime)"></i></div><small id="tb"></small></div><div class="c"><small>Cues per minute</small><b id="cpm">0</b><small id="cpmn">v1: continuous repeat</small></div></div><canvas id="hs" width="760" height="110"></canvas><p style="font-size:12px">Trace: bars = estimated queue (colour = state, dashed lines = thresholds 3 / 8 / 14); orange line = wrist pressure.</p></section>
+
+<section class="slide"><div class="k">06 · Scenarios</div><h2>Do not test only the ideal condition.</h2>
+<div class="g"><div class="c"><span class="n">BALANCED</span><b>λ 8 · 2 stations · μ 4</b><small>Arrivals ≈ capacity. Expect calm ↔ rising, gentle single pulses. Question: is the cue legible?</small></div>
+<div class="c"><span class="n">EXTREME</span><b>λ 22 · group 5 · 2 stations</b><small>Bursts push the estimate to overflow; pressure saturates at 15 kPa and battery falls toward eco mode. Question: does the cue stay distinguishable at the limit?</small></div>
+<div class="c"><span class="n">FAILURE</span><b>Data cut · confidence 0</b><small>Estimate freezes; the wrist gives a slow, long check-data hold rather than a false alarm. Question: does the worker trust the system less, or check the display?</small></div></div>
+<h2 style="font-size:24px">Cue vocabulary</h2><div class="sc"><table><tr><th>State</th><th>Wrist pattern</th><th>Strength</th></tr><tr><td>calm</td><td>no cue</td><td>0%</td></tr><tr><td>rising</td><td>1 slow pulse every 3 s</td><td>30%</td></tr><tr><td>busy</td><td>double pulse every 2 s</td><td>60%</td></tr><tr><td>overflow</td><td>triple fast pulse every 1.3 s</td><td>100% (capped at 15 kPa)</td></tr><tr><td>check-data</td><td>one long soft hold every 4 s</td><td>60%</td></tr></table></div><p>Press the scenario buttons on slide 05 to run each one live.</p></section>
+
+<section class="slide"><div class="k">07 · Possibility space</div><h2>One system. Many valid outcomes.</h2>
+<p>The same rules produce different behaviours from different parameter sets (seeded 10-minute runs).</p>
+<div class="g" id="ps"></div><div class="row"><button id="rnd">Randomize parameters</button></div></section>
+
+<section class="slide"><div class="k">08 · Parametric prototyping · knit variations</div><h2>How the actuator is built decides how it behaves.</h2>
+<p>Following PneuAct, stitch design is the programmable layer. Change stitch density and the elastic row ratio: a tighter, more elastic band inflates more and bends the wrist cue outward. Variation study of one fabrication mechanism:</p>
+<canvas id="kn" width="760" height="190"></canvas>
+<div class="ctl"><div><label>Stitch density <output id="o1"></output></label><input type="range" id="sd" min="6" max="22" value="12"></div><div><label>Elastic row ratio <output id="o2"></output></label><input type="range" id="er" min="10" max="90" value="40"></div><div><label>Tube diameter (mm) <output id="o3"></output></label><input type="range" id="td" min="4" max="12" value="8"></div></div>
+<div class="g"><div class="c"><small>Stiffness index</small><b id="ks"></b></div><div class="c"><small>Expected inflation at 10 kPa</small><b id="ki"></b></div><div class="c"><small>Comfort check</small><b id="kc"></b></div></div>
+<p>These are relative design indices for comparison, not measured material data; prototyping would calibrate them.</p></section>
+
+<section class="slide"><div class="k">09 · Future hardware map</div><h2>What would have to exist to build it.</h2>
+<div class="sc"><table><tr><th>Part</th><th>Role</th><th>Constraint</th></tr>
+<tr><td>Machine-knitted band</td><td>Elastic + inelastic stitches program inflation; washable carrier</td><td>Tube-shaped actuator</td></tr>
+<tr><td>Silicone tube + micro valve/pump</td><td>Air supply in the removable dorsal pod</td><td>Battery, noise, heat</td></tr>
+<tr><td>Conductive-yarn pressure sensor</td><td>Resistive sensing reads the acknowledge squeeze</td><td>Drift, washing</td></tr>
+<tr><td>Capacitive zone (optional)</td><td>Detects wearing / contact with the skin</td><td>Needs calibration</td></tr>
+<tr><td>Data link + service display</td><td>Count estimate in, explanation and data freshness out</td><td>Privacy, latency</td></tr></table></div></section>
+
+<section class="slide"><div class="k">10 · Playtest revision</div><h2>One rule changed after testing.</h2>
+<div class="g"><div class="c"><span class="n">v1 · FINDING</span><b>Repeating a pulse every cycle in a long busy period felt like pressure on the worker.</b></div>
+<div class="c"><span class="n">v2 · REVISION</span><b>Habituation rule</b><small>After a state change, repeat the cue 3 times, then stay quiet and send a soft reminder every 20 s. Tick “Revision v2” in the simulation and compare cues per minute.</small></div></div>
+<div class="g" id="cmp"></div><h2 style="font-size:24px">Submission checklist</h2><div class="g" id="chk"></div><p id="cn" style="color:var(--lime)"></p></section>
+
+<section class="slide"><div class="k">11 · Assessment &amp; references</div><h2>What did the simulation allow you to change before building?</h2>
+<p>Stitch density, cue rule and thresholds were changed virtually; only one physical prototype would be knitted afterwards — the same “iterate virtually, fabricate once” logic described in the MIT article.</p>
+<ul><li>Gordon, R. (2022). Soft assistive robotic wearables get a boost from rapid design tool. MIT News / MIT CSAIL. <a href="https://news.mit.edu/2022/soft-assistive-robotic-wearables-get-boost-rapid-design-tool-0503" target="_blank" rel="noopener">news.mit.edu</a></li>
+<li>Luo, Y. et al. (2022). Digital Fabrication of Pneumatic Actuators with Integrated Sensing by Machine Knitting. ACM CHI 2022.</li>
+<li>MIT Media Lab · Tangible Media Group (research pages).</li><li>Experimental Workshop Assignment 02 brief — Parametric Proto-Twin.</li></ul>
+<p style="color:var(--ink)">Sude Tülü · 12297051</p></section>
+
+<nav><button id="pv">←</button><div class="dots" id="dots"></div><button id="nx">→</button></nav>
+
+<script>
+const S=[...document.querySelectorAll('.slide')],D=document.getElementById('dots');let cur=0;
+S.forEach(()=>D.appendChild(document.createElement('i')));
+function go(i){cur=Math.max(0,Math.min(S.length-1,i));S.forEach((s,j)=>s.classList.toggle('on',j==cur));[...D.children].forEach((d,j)=>d.classList.toggle('on',j==cur));try{history.replaceState(null,'','#s'+cur)}catch(e){}}
+pv.onclick=()=>go(cur-1);nx.onclick=()=>go(cur+1);
+addEventListener('keydown',e=>{if(e.key=='ArrowRight')go(cur+1);if(e.key=='ArrowLeft')go(cur-1)});
+let tx=0;addEventListener('touchstart',e=>tx=e.touches[0].clientX);addEventListener('touchend',e=>{let d=e.changedTouches[0].clientX-tx;if(Math.abs(d)>80&&!e.target.closest('input,canvas'))go(cur+(d<0?1:-1))});
+go(+(location.hash.slice(2))||0);
+
+const P={lam:8,mu:4,st:2,grp:1,conf:90,mem:40,gain:10};
+const R=[['lam','Arrivals / min',0,30],['grp','Group size',1,6],['mu','Service / station / min',2,10],['st','Open stations',1,4],['conf','Data confidence %',0,100],['mem','Memory %',0,90],['gain','Cue gain kPa (cap 15)',5,15]];
+const ctl=document.getElementById('ctl');
+R.forEach(([k,l,a,b])=>{const d=document.createElement('div');d.innerHTML=`<label>${l}: <output id="o_${k}"></output></label><input type="range" min="${a}" max="${b}" value="${P[k]}" id="r_${k}">`;ctl.appendChild(d);d.querySelector('input').oninput=e=>{P[k]=+e.target.value;sync()}});
+function sync(){R.forEach(([k])=>{document.getElementById('r_'+k).value=P[k];document.getElementById('o_'+k).textContent=P[k]})}sync();
+const CLS=['calm','rising','busy','overflow','check-data'],COL=['#c4e889','#9fc7d5','#ffad73','#ef8295','#bcaabd'];
+const PAT=[[],[[0,.7]],[[0,.4],[.6,.4]],[[0,.25],[.35,.25],[.7,.25]],[[0,1.6]]],PER=[1,3,2,1.3,4],G=[0,.3,.6,1,.6];
+function cls(qe,conf,cut){if(cut||conf<35)return 4;return qe<3?0:qe<8?1:qe<14?2:3}
+function mk(seed){let a=seed;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+let W;function reset(){W={q:3,qe:3,t:0,state:0,since:0,rep:0,bat:100,mute:0,cues:[],rand:mk(7),cut:false,p:0,last:-9}}reset();
+const SP=6;
+function step(w,p,dt,v2){const r=w.rand,s=dt*SP;
+ if(r()<p.lam/60*s)w.q+=1+Math.floor(r()*p.grp);
+ w.q=Math.max(0,w.q-p.mu*p.st/60*s*(w.q>0?1:0));
+ const meas=w.q+(r()-.5)*2*6*(1-p.conf/100);
+ if(!w.cut)w.qe+=(meas-w.qe)*(1-p.mem/100)*.25;
+ const c=cls(w.qe,w.cut?0:p.conf,w.cut);
+ if(c!=w.state){w.state=c;w.since=w.t;w.rep=0;w.last=-9}
+ w.t+=dt;w.mute=Math.max(0,w.mute-dt);
+ const per=PER[c],ph=(w.t-w.since)%per,cyc=Math.floor((w.t-w.since)/per);
+ let on=c>0&&w.mute<=0&&!(w.bat<20&&cyc>0);
+ if(on&&v2&&cyc>=3){on=((w.t-w.since-3*per)%20)<PER[c]}
+ let pr=0;if(on)PAT[c].forEach(([o,d])=>{if(ph>=o&&ph<o+d)pr=Math.max(pr,Math.sin((ph-o)/d*Math.PI)**.6)});
+ const cap=w.bat<20?.5:1;w.p=Math.min(15,pr*G[c]*p.gain*cap);
+ if(pr>0&&w.last!=cyc+':'+w.since){w.last=cyc+':'+w.since;w.cues.push(w.t);w.nc=(w.nc||0)+1}
+ w.cues=w.cues.filter(x=>x>w.t-60);w.bat=Math.max(0,w.bat-w.p*.0009*s)}
+const cv=document.getElementById('cv'),x=cv.getContext('2d');
+function tick(){const v2=document.getElementById('v2').checked;for(let i=0;i<2;i++)step(W,P,.05,v2);draw(v2);hist()}
+function draw(v2){const w=W;x.clearRect(0,0,760,330);const c=w.state,col=COL[c];
+ document.getElementById('state').textContent=CLS[c];document.getElementById('state').style.background=col;
+ x.fillStyle='#bcaabd';x.font='17px monospace';x.fillText('WAITING AREA',16,22);x.fillText('SERVICE POINT',250,22);x.fillText('WEARABLE · TOP VIEW',470,22);
+ const n=Math.min(40,Math.round(w.q));for(let i=0;i<n;i++){x.fillStyle=col;x.globalAlpha=.85;x.beginPath();x.arc(30+(i%8)*22,50+Math.floor(i/8)*22,7,0,7);x.fill()}x.globalAlpha=1;x.fillStyle=col;if(w.q>40)x.fillText('+'+Math.round(w.q-40)+' more waiting',30,170);
+ for(let i=0;i<4;i++){x.strokeStyle=i<P.st?'#c4e889':'rgba(245,236,242,.2)';x.lineWidth=2;x.strokeRect(250,40+i*60,80,44);x.fillStyle=x.strokeStyle;x.fillText(i<P.st?'open':'closed',258,68+i*60)}
+ x.strokeStyle='rgba(245,236,242,.25)';x.setLineDash([4,4]);x.beginPath();x.moveTo(200,160);x.lineTo(245,160);x.stroke();x.setLineDash([]);
+ const cx=600,cy=180,pr=w.p/15;
+ x.strokeStyle='#bcaabd';x.lineWidth=2;x.beginPath();x.roundRect(cx-62,cy-110,124,130,[20,20,10,10]);x.stroke();
+ for(let f=0;f<4;f++){x.beginPath();x.roundRect(cx-58+f*31,cy-170+(f==1||f==2?-10:0),22,70,10);x.stroke()}
+ x.fillStyle='rgba(159,199,213,.18)';x.fillRect(cx-30,cy-85,60,46);x.fillStyle='#9fc7d5';x.fillText('pod',cx-14,cy-56);
+ const bw=14+pr*26;x.fillStyle=col;x.globalAlpha=.25+.6*pr;x.beginPath();x.roundRect(cx-70-pr*8,cy+30,140+pr*16,bw,bw/2);x.fill();x.globalAlpha=1;
+ x.strokeStyle=col;x.lineWidth=1;for(let k=-6;k<=6;k++){x.beginPath();x.moveTo(cx+k*11,cy+32);x.lineTo(cx+k*11,cy+30+bw-2);x.stroke()}
+ x.fillStyle='#bcaabd';x.fillText('knitted wrist cue',cx-80,cy+30+bw+22);x.fillText('palm cue: optional',cx-80,cy+30+bw+46);
+ if(w.mute>0){x.fillStyle='#c4e889';x.fillText('✓ acknowledged '+w.mute.toFixed(0)+'s',cx-90,cy-182)}
+ const est=Math.round(w.qe*10)/10;
+ document.getElementById('info').textContent=`queue ${w.q.toFixed(1)} · estimate ${est}${w.cut?' · DATA CUT':''}`;
+ bp.style.width=(w.p/15*100)+'%';tp.textContent=w.p.toFixed(1)+' kPa';bb.style.width=w.bat+'%';tb.textContent=w.bat.toFixed(0)+'%'+(w.bat<20?' · eco mode':'');
+ cpm.textContent=w.cues.length;cpmn.textContent=v2?'v2: repeat 3×, then reminder / 20 s':'v1: continuous repeat'}
+const H=[],hc=document.getElementById('hs').getContext('2d');
+function hist(){H.push([W.qe,W.p,W.state]);if(H.length>240)H.shift();hc.clearRect(0,0,760,110);hc.font='14px monospace';
+[3,8,14].forEach(v=>{const y=105-Math.min(v,30)/30*95;hc.strokeStyle='rgba(245,236,242,.2)';hc.setLineDash([3,4]);hc.beginPath();hc.moveTo(0,y);hc.lineTo(760,y);hc.stroke();hc.setLineDash([])});
+H.forEach((h,i)=>{const hh=Math.min(h[0],30)/30*95;hc.fillStyle=COL[h[2]];hc.globalAlpha=.85;hc.fillRect(i*760/240,105-hh,3,hh)});hc.globalAlpha=1;
+hc.strokeStyle='#ffad73';hc.lineWidth=2;hc.beginPath();H.forEach((h,i)=>{const px=i*760/240,y=105-h[1]/15*95;i?hc.lineTo(px,y):hc.moveTo(px,y)});hc.stroke();hc.lineWidth=1;hc.fillStyle='#bcaabd';hc.fillText('estimate vs wrist pressure',8,16)}
+setInterval(tick,50);
+document.getElementById('sq').onclick=()=>{W.mute=8};document.getElementById('rs').onclick=()=>{reset();Object.assign(P,{lam:8,mu:4,st:2,grp:1,conf:90,mem:40,gain:10});sync()};
+document.getElementById('sc').addEventListener('click',e=>{const s=e.target.dataset.s;if(!s)return;reset();W.cut=false;
+ Object.assign(P,s=='b'?{lam:8,mu:4,st:2,grp:1,conf:90}:s=='e'?{lam:22,mu:4,st:2,grp:5,conf:80}:{lam:12,mu:4,st:2,grp:2,conf:0});if(s=='f')W.cut=true;sync()});
+function run(p,v2){const w={q:3,qe:3,t:0,state:0,since:0,bat:100,mute:0,cues:[],rand:mk(11),cut:false,p:0,last:-9},sh=[0,0,0,0,0];let mx=0,sum=0,n=0;
+ for(let i=0;i<12000;i++){step(w,p,.05,!!v2);sh[w.state]++;mx=Math.max(mx,w.q);sum+=w.q;n++}
+ return{sh:sh.map(v=>v/n),avg:sum/n,mx,cpm:(w.nc||0)/(w.t/60)}}
+function ps(){const L=[['Reception desk',{lam:6,mu:4,st:2,grp:1,conf:90,mem:40,gain:10}],['Event help point',{lam:14,mu:4,st:2,grp:4,conf:85,mem:50,gain:12}],['Check-in rush',{lam:20,mu:5,st:3,grp:3,conf:90,mem:30,gain:15}],['Quiet community counter',{lam:3,mu:3,st:1,grp:1,conf:95,mem:60,gain:7}]];
+ if(window._r)L.push(['Random set',window._r]);
+ document.getElementById('ps').innerHTML=L.map(([t,p])=>{const r=run(p);return `<div class="c"><b>${t}</b><small>λ${p.lam} · μ${p.mu} · ${p.st} st · grp ${p.grp}</small><div style="display:flex;height:10px;border-radius:9px;overflow:hidden;margin:8px 0">${r.sh.map((v,i)=>`<i style="width:${v*100}%;background:${COL[i]}"></i>`).join('')}</div><small>avg queue ${r.avg.toFixed(1)} · peak ${r.mx.toFixed(0)}<br>calm ${(r.sh[0]*100).toFixed(0)}% · busy+ ${((r.sh[2]+r.sh[3])*100).toFixed(0)}%</small></div>`}).join('')}
+rnd.onclick=()=>{const q=(a,b)=>Math.round(a+Math.random()*(b-a));window._r={lam:q(2,26),mu:q(2,10),st:q(1,4),grp:q(1,6),conf:q(60,100),mem:q(10,80),gain:q(5,15)};ps()};ps();
+const kn=document.getElementById('kn').getContext('2d');
+function knit(){const d=+sd.value,e=+er.value,t=+td.value;o1.textContent=d;o2.textContent=e+'%';o3.textContent=t;
+ kn.clearRect(0,0,760,190);const rows=Math.round(190/ (190/ (d*0.6+2))),h=190/rows;
+ for(let r=0;r<rows;r++){const el=(r/rows)*100<e;kn.strokeStyle=el?'#ffad73':'#c4e889';kn.lineWidth=1.5;
+  for(let c=0;c<d*3;c++){const px=c*(760/(d*3));kn.beginPath();kn.moveTo(px,r*h);kn.quadraticCurveTo(px+760/(d*6),r*h+h*.9,px+760/(d*3),r*h);kn.stroke()}}
+ const st=(d*.5+(100-e)*.12+t*.4),inf=Math.max(0,(e*.6+t*3-d*.5)/10);ks.textContent=st.toFixed(1);ki.textContent=inf.toFixed(1)+' mm radial';kc.textContent=st>20?'Too stiff':inf<2?'Weak cue':'Comfortable'}
+[sd,er,td].forEach(i=>i.oninput=knit);knit();
+(function(){const e={lam:22,mu:4,st:2,grp:5,conf:80,mem:40,gain:10},b={lam:8,mu:4,st:2,grp:1,conf:90,mem:40,gain:10};
+document.getElementById('cmp').innerHTML=[['Balanced',b],['Extreme',e]].map(([t,p])=>{const a=run(p,false).cpm,c=run(p,true).cpm;return `<div class="c"><span class="n">${t.toUpperCase()} · MEASURED IN THE SIMULATION</span><b>v1 ${a.toFixed(1)} → v2 ${c.toFixed(1)} cues / min</b><small>${a>0?Math.round((1-c/a)*100):0}% fewer cues (per demo-time minute, same seeded run)</small></div>`}).join('')})();
+const items=['Physical proposition','Parameter table','System diagram','Interactive HTML','Three scenarios','Possibility space','Hardware map','Playtest revision'];
+chk.innerHTML=items.map((t,i)=>`<div class="c" style="cursor:pointer"><span class="n">0${i+1}</span><b>${t}</b></div>`).join('');
+chk.onclick=e=>{const c=e.target.closest('.c');if(!c)return;c.style.borderColor=c.style.borderColor?'':'var(--lime)';cn.textContent=[...chk.children].filter(x=>x.style.borderColor).length+' / 8 ready'};
+(function(){const c=document.getElementById('hero'),h=c.getContext('2d'),cols=['#c4e889','#9fc7d5','#ffad73','#ef8295'],nm=['calm','rising','busy','overflow'],N=[3,8,16,28];
+function f(t){t/=1000;h.clearRect(0,0,760,300);const ph=(t%16)/4,si=Math.floor(ph)%4,col=cols[si],T=[1,3,2,1.3][si];
+const pr=si==0?0:Math.pow(Math.max(0,Math.sin(t*6.2832/T)),.6)*[0,.3,.6,1][si],ex=pr*20;
+h.font='15px monospace';h.fillStyle='#bcaabd';h.fillText('WAITING',24,34);h.fillText('WEARABLE',470,34);
+for(let i=0;i<N[si];i++){h.fillStyle=col;h.globalAlpha=.85;h.beginPath();h.arc(34+(i%7)*26,70+Math.floor(i/7)*26,8,0,7);h.fill()}h.globalAlpha=1;
+h.strokeStyle='rgba(245,236,242,.4)';h.lineWidth=2;h.fillStyle='rgba(245,236,242,.06)';
+h.beginPath();h.roundRect(290,110,400,80,10);h.fill();h.stroke();
+h.beginPath();h.roundRect(690,98,60,104,16);h.fill();h.stroke();for(let k=0;k<4;k++){h.beginPath();h.roundRect(742,102+k*24,16,18,8);h.stroke()}
+const bx=450,bw=120,top=110-6-ex,hh=80+12+ex*2;h.fillStyle=col;h.globalAlpha=.25+.5*pr;h.beginPath();h.roundRect(bx,top,bw,hh,14);h.fill();h.globalAlpha=1;h.strokeStyle=col;h.lineWidth=1.5;h.stroke();
+for(let r=0;r<Math.floor((hh-14)/10);r++)for(let k=0;k<bw/12-1;k++){const px=bx+6+k*12,py=top+8+r*10;h.beginPath();h.moveTo(px,py);h.lineTo(px+5,py+8);h.lineTo(px+10,py);h.stroke()}
+h.fillStyle=col;h.font='bold 18px monospace';h.fillText(nm[si],24,262);h.fillStyle='#bcaabd';h.font='15px monospace';h.fillText((pr*[0,3,6,15][si]*(si?1:0)+0).toFixed(1)+' kPa  ·  cap 15 kPa',470,262);
+requestAnimationFrame(f)}requestAnimationFrame(f)})();
+</script>
+<script>
+(function(){const cv=document.getElementById('gl');let gl;try{gl=cv.getContext('webgl')}catch(e){}if(!gl)return;
+const FS=`precision highp float;uniform vec2 uRes;uniform float uYaw,uPr;uniform vec3 uCol;
+float sdC(vec3 p,vec3 a,vec3 b,float r1,float r2){vec3 pa=p-a,ba=b-a;float h=clamp(dot(pa,ba)/dot(ba,ba),0.,1.);return length(pa-ba*h)-mix(r1,r2,h);}
+float sdB(vec3 p,vec3 b,float r){vec3 q=abs(p)-b;return length(max(q,0.))+min(max(q.x,max(q.y,q.z)),0.)-r;}
+float smn(float a,float b,float k){float h=clamp(.5+.5*(b-a)/k,0.,1.);return mix(b,a,h)-k*h*(1.-h);}
+float KN=1.;
+float bt(){return .64+.12*uPr;}
+vec2 map(vec3 p){
+float fa=sdC(vec3(p.x,p.y*1.12,p.z),vec3(-3.4,0.,0.),vec3(1.0,0.,0.),.66,.46)*.85;
+float hd=sdB(p-vec3(1.65,-.02,0.),vec3(.5,.1,.42),.08);
+hd=smn(hd,sdC(p,vec3(2.1,0.,-.36),vec3(3.0,-.03,-.39),.105,.075),.05);
+hd=smn(hd,sdC(p,vec3(2.1,0.,-.12),vec3(3.15,-.03,-.13),.105,.075),.05);
+hd=smn(hd,sdC(p,vec3(2.1,0.,.12),vec3(3.1,-.03,.13),.105,.075),.05);
+hd=smn(hd,sdC(p,vec3(2.1,0.,.36),vec3(2.9,-.03,.39),.1,.07),.05);
+hd=smn(hd,sdC(p,vec3(1.3,0.,.38),vec3(1.95,-.02,.85),.12,.085),.05);
+float sk=smn(fa,hd,.22);
+vec2 r=vec2(sk,1.);
+float rr=length(p.yz);
+vec2 q=vec2(abs(rr-(.58+.07*uPr))-(.06+.05*uPr),abs(p.x-.1)-.36);
+float b=min(max(q.x,q.y),0.)+length(max(q,0.))-.07;
+if(b<.08&&KN>.5){float th=atan(p.z,p.y);float u=p.x*38.;float v=th*23.;float pat=abs(fract(u+abs(fract(v)*2.-1.)*.5)-.5)*2.;b-=.014*pat*(.7+.5*uPr);}
+if(b<r.x)r=vec2(b,2.);
+float pd=sdB(p-vec3(.1,bt()+.03,0.),vec3(.26,.04,.17),.045);
+if(pd<r.x)r=vec2(pd,3.);
+float cb=sdC(p,vec3(-.16,bt()+.03,0.),vec3(-2.6,.58,0.),.025,.025);
+if(cb<r.x)r=vec2(cb,4.);
+float led=sdB(p-vec3(.1,bt()+.108,0.),vec3(.15,.004,.03),.006);
+if(led<r.x)r=vec2(led,6.);
+float fl=p.y+.85;
+if(fl<r.x)r=vec2(fl,5.);
+return r;}
+vec3 nor(vec3 p){vec2 e=vec2(1.,-1.)*.0012;return normalize(e.xyy*map(p+e.xyy).x+e.yyx*map(p+e.yyx).x+e.yxy*map(p+e.yxy).x+e.xxx*map(p+e.xxx).x);}
+float sh(vec3 ro,vec3 rd){KN=0.;float res=1.,t=.03;for(int i=0;i<28;i++){float h=map(ro+rd*t).x;res=min(res,9.*h/t);t+=clamp(h,.02,.4);if(res<.01||t>6.)break;}KN=1.;return clamp(res,0.,1.);}
+float ao(vec3 p,vec3 n){KN=0.;float o=0.,s=1.;for(int i=0;i<5;i++){float h=.02+.1*float(i);o+=(h-map(p+n*h).x)*s;s*=.8;}KN=1.;return clamp(1.-1.6*o,0.,1.);}
+void main(){vec2 uv=(gl_FragCoord.xy-.5*uRes)/uRes.y;
+vec3 ta=vec3(.3,-.1,0.),ro=ta+vec3(cos(uYaw)*6.,2.6,sin(uYaw)*6.);
+vec3 cw=normalize(ta-ro),cu=normalize(cross(cw,vec3(0.,1.,0.))),cvv=cross(cu,cw);
+vec3 rd=normalize(uv.x*cu+uv.y*cvv+1.8*cw);
+vec3 bg=mix(vec3(.88,.88,.9),vec3(.8,.8,.84),clamp(.4-uv.y,0.,1.));
+vec3 col=bg;float t=.5,id=0.;
+for(int i=0;i<90;i++){vec2 h=map(ro+rd*t);if(h.x<.0012*t){id=h.y;break;}t+=h.x*.85;if(t>22.)break;}
+if(id>0.){vec3 p=ro+rd*t,n=nor(p);vec3 L=normalize(vec3(-.5,.95,.6)),L2=normalize(vec3(.8,.35,-.5));
+float s=sh(p+n*.01,L),a=ao(p,n);float df=clamp(dot(n,L),0.,1.)*s,d2=clamp(dot(n,L2),0.,1.);
+float sp=pow(clamp(dot(reflect(-L,n),-rd),0.,1.),40.)*s;float fr=pow(1.-clamp(dot(n,-rd),0.,1.),3.);
+vec3 base;float spk=0.;vec3 em=vec3(0.);
+if(id<1.5){base=vec3(.78,.53,.42);spk=.12;float g=exp(-9.*max(abs(p.x-.1)-.36,0.))*step(p.x,.8)*step(-3.,p.x);em=uCol*uPr*.55*g*step(length(p.yz),.62);}
+else if(id<2.5){base=mix(vec3(.94,.92,.89),uCol,.62);spk=.05;em=uCol*uPr*.12;}
+else if(id<3.5){base=vec3(.1,.1,.12);spk=.9;}
+else if(id<4.5){base=vec3(.14,.14,.16);spk=.3;}
+else if(id<5.5){base=vec3(.8,.8,.83);}
+else{base=vec3(.1);em=uCol*2.2;}
+vec3 lit=base*(df*vec3(.85,.82,.78)+d2*.25*vec3(.7,.8,1.)+(.3+.15*n.y)*vec3(.85,.9,1.))*a+sp*spk+fr*.12*a+em;
+if(id>4.5&&id<5.5){float f=exp(-.18*max(t-6.,0.));lit=mix(bg,lit,f);}
+col=lit;}
+col*=1.-.25*dot(uv,uv)*.5;col=pow(clamp(col,0.,1.),vec3(.4545));gl_FragColor=vec4(col,1.);}`;
+function cs(t,s){const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS)){window.__glerr=gl.getShaderInfoLog(o);return null}return o}
+const vs=cs(gl.VERTEX_SHADER,'attribute vec2 a;void main(){gl_Position=vec4(a,0.,1.);}'),fs=cs(gl.FRAGMENT_SHADER,FS);if(!vs||!fs)return;
+const pg=gl.createProgram();gl.attachShader(pg,vs);gl.attachShader(pg,fs);gl.linkProgram(pg);if(!gl.getProgramParameter(pg,gl.LINK_STATUS))return;gl.useProgram(pg);
+const bf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,bf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]),gl.STATIC_DRAW);const al=gl.getAttribLocation(pg,'a');gl.enableVertexAttribArray(al);gl.vertexAttribPointer(al,2,gl.FLOAT,false,0,0);
+const U=n=>gl.getUniformLocation(pg,n);const uR=U('uRes'),uY=U('uYaw'),uP=U('uPr'),uC=U('uCol');
+gl.viewport(0,0,cv.width,cv.height);gl.uniform2f(uR,cv.width,cv.height);
+document.getElementById('h3').style.display='block';document.getElementById('hero').style.display='none';
+document.getElementById('hcap').textContent='Live / real-time studio render of the knitted pneumatic wrist band, dorsal pod and cable, styled after a Rhino 8 Rendered viewport. It inflates through calm → rising → busy → overflow. Drag to rotate.';
+const CL=[[.77,.91,.54],[.62,.78,.84],[1,.68,.45],[.94,.51,.58]],NM=['calm','rising','busy','overflow'],MX=[0,3,6,15];let cc=[...CL[0]],yo=0,dg=false,lx=0,last=-1,pr=0;
+cv.addEventListener('pointerdown',e=>{dg=true;lx=e.clientX;cv.setPointerCapture(e.pointerId);cv.style.cursor='grabbing'});cv.addEventListener('pointerup',()=>{dg=false;cv.style.cursor='grab'});cv.addEventListener('pointermove',e=>{if(dg){yo+=(e.clientX-lx)*.01;lx=e.clientX}});
+function fr(ms){requestAnimationFrame(fr);if(!document.querySelector('.slide').classList.contains('on'))return;const t=ms/1000,ph=(t%16)/4,si=Math.floor(ph)%4,T=[1,3,2,1.3][si];
+const tp=si==0?0:Math.pow(Math.max(0,Math.sin(t*6.2832/T)),.6)*[0,.3,.6,1][si];pr+=(tp-pr)*.25;for(let i=0;i<3;i++)cc[i]+=(CL[si][i]-cc[i])*.05;
+if(si!=last){last=si;document.getElementById('h3s').textContent=NM[si]}document.getElementById('h3k').textContent=(pr*15).toFixed(1)+' kPa · cap 15';
+gl.uniform1f(uY,1.1+.35*Math.sin(t*.3)+yo);gl.uniform1f(uP,pr);gl.uniform3f(uC,cc[0],cc[1],cc[2]);gl.drawArrays(gl.TRIANGLES,0,3)}
+requestAnimationFrame(fr);window.__glok=true})();
+</script></body></html>
